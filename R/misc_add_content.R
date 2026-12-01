@@ -10,6 +10,11 @@
 #' @return A [tidyprompt()] with an attachment [prompt_wrap()].
 #' @export
 #' @seealso [add_image()]
+#' @examples
+#' if (requireNamespace("ellmer", quietly = TRUE)) {
+#'   notes <- ellmer::ContentText(text = "The meeting starts at 10 a.m.")
+#'   add_content("Summarize these notes.", notes)
+#' }
 add_content <- function(prompt, content) {
   if (!ellmer_available()) {
     stop("`add_content()` requires the ellmer package.")

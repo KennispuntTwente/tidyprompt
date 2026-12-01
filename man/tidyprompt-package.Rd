@@ -11,7 +11,7 @@ Easily construct prompts and associated logic for interacting with large languag
 Useful links:
 \itemize{
   \item \url{https://github.com/KennispuntTwente/tidyprompt}
-  \item \url{https://KennispuntTwente.github.io/tidyprompt/}
+  \item \url{https://kennispunttwente.github.io/tidyprompt/}
   \item Report bugs at \url{https://github.com/KennispuntTwente/tidyprompt/issues}
 }
 

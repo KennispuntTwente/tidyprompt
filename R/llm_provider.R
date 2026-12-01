@@ -213,7 +213,7 @@ NULL
       )
       if (self$verbose) {
         message(
-          crayon::bold(
+          cli::style_bold(
             glue::glue(
               "--- Sending request to LLM provider",
               " ({
@@ -233,7 +233,7 @@ NULL
 
       if (self$verbose) {
         message(
-          crayon::bold(
+          cli::style_bold(
             "--- Receiving response from LLM provider: ---"
           )
         )

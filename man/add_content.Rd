@@ -8,13 +8,24 @@ add_content(prompt, content)
 }
 \arguments{
 \item{prompt}{A string or a \code{\link[=tidyprompt]{tidyprompt()}} object.}
+
 \item{content}{An ellmer Content object or a nonempty list of Content objects.}
 }
-\value{A \code{\link[=tidyprompt]{tidyprompt()}} with an attachment \code{\link[=prompt_wrap]{prompt_wrap()}}.}
+\value{
+A \code{\link[=tidyprompt]{tidyprompt()}} with an attachment \code{\link[=prompt_wrap]{prompt_wrap()}}.
+}
 \description{
 Attach documents, PDFs, uploaded-file references, or other native ellmer
 Content objects. Requires an ellmer-backed provider. Ellmer handles upload
 lifecycle and provider-specific content support. Content is attached to the
 first request and retained in native history during feedback and retries.
 }
-\seealso{\code{\link[=add_image]{add_image()}}}
+\examples{
+if (requireNamespace("ellmer", quietly = TRUE)) {
+  notes <- ellmer::ContentText(text = "The meeting starts at 10 a.m.")
+  add_content("Summarize these notes.", notes)
+}
+}
+\seealso{
+\code{\link[=add_image]{add_image()}}
+}

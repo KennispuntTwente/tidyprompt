@@ -1,3 +1,11 @@
+skip_unless_live_provider_tests <- function() {
+  testthat::skip_on_cran()
+  testthat::skip_if_not(
+    identical(Sys.getenv("TIDYPROMPT_RUN_LIVE_TESTS"), "true"),
+    "Set TIDYPROMPT_RUN_LIVE_TESTS=true to run live provider tests."
+  )
+}
+
 #' @title Skip Tests if Ollama Server is Unavailable
 #'
 #' @description Helper function for unit tests that skips the test if the local
@@ -15,6 +23,7 @@
 #' @noRd
 #' @keywords internal
 skip_test_if_no_ollama <- function(do_not_run = FALSE) {
+  skip_unless_live_provider_tests()
   if (do_not_run) {
     return(
       testthat::skip("skip test: Skipping test even if Ollama is available")
@@ -65,6 +74,7 @@ ollama_available <- function(
 #' @noRd
 #' @keywords internal
 skip_test_if_no_openai <- function(do_not_run = FALSE) {
+  skip_unless_live_provider_tests()
   if (do_not_run) {
     return(
       testthat::skip("skip test: Skipping test even if OpenAI is available")

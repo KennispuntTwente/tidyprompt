@@ -1,4 +1,6 @@
 test_that("request_llm_provider stream_callback is invoked with metadata", {
+  skip_unless_live_provider_tests()
+
   skip_if_not_installed("httr2")
 
   library(httr2)

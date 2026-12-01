@@ -7,7 +7,6 @@
 
 [![R-CMD-check](https://github.com/KennispuntTwente/tidyprompt/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/KennispuntTwente/tidyprompt/actions/workflows/R-CMD-check.yaml)
 [![](https://www.r-pkg.org/badges/version/tidyprompt)](https://cran.r-project.org/package=tidyprompt)
-[![](https://img.shields.io/badge/devel%20version-0.3.0.9000-blue.svg)](https://github.com/KennispuntTwente/tidyprompt)
 <!-- badges: end -->
 
 ‘tidyprompt’ is an R package to easily construct prompts and associated
@@ -53,23 +52,23 @@ below](#how-does-tidyprompt-relate-to-ellmer-and-tidyllm)).*
 
 ## Installation
 
-Install the development version from GitHub:
+Install from CRAN:
+
+``` r
+install.packages("tidyprompt")
+```
+
+Or install from GitHub:
 
 ``` r
 # install.packages("remotes")
 remotes::install_github("KennispuntTwente/tidyprompt")
 ```
 
-Or install from CRAN (0.4.0):
-
-``` r
-install.packages("tidyprompt")
-```
-
 ## Getting started
 
 See the [‘Getting
-started’](https://KennispuntTwente.github.io/tidyprompt/articles/getting_started.html)
+started’](https://kennispunttwente.github.io/tidyprompt/articles/getting_started.html)
 vignette for a detailed introduction to using ‘tidyprompt’.
 
 ## Examples
@@ -225,11 +224,12 @@ to LLM APIs.
 interfacing with LLM APIs. Therefore, ‘tidyprompt’ now supports ‘ellmer’
 chat objects as LLM providers. Users can pass an ‘ellmer’ chat object
 directly to `send_prompt()`, or use the `llm_provider_ellmer()` function
-to create an LLM provider from an ‘ellmer’ chat object. Provider and model
-configuration remains with ellmer. The adapter supports native tools, structured
-output, content attachments, and streaming; availability depends on the ellmer
-version and provider. See [Working with ellmer](vignettes/ellmer_interoperability.Rmd)
-for request limits, callbacks and recovery behavior.
+to create an LLM provider from an ‘ellmer’ chat object. Provider and
+model configuration remains with ellmer. The adapter supports native
+tools, structured output, content attachments, and streaming;
+availability depends on the ellmer version and provider. See [Working
+with ellmer](vignettes/ellmer_interoperability.Rmd) for request limits,
+callbacks and recovery behavior.
 
 Furthermore, `answer_as_json()` and `answer_using_tools()` support
 ‘ellmer’ definitions for structured output and tools. When using an

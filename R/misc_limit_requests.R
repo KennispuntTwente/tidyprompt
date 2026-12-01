@@ -33,6 +33,8 @@
 #'   the working `llm_provider`; 'ellmer' providers also include `ellmer_chat`.
 #' @export
 #' @seealso [send_prompt()], [llm_provider_ellmer()]
+#' @examples
+#' limit_requests("Summarize this discussion.", max_requests = 3)
 limit_requests <- function(prompt, max_requests) {
   if (
     !is.numeric(max_requests) ||

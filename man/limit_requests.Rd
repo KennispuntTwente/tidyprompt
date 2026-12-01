@@ -3,14 +3,19 @@
 \name{limit_requests}
 \alias{limit_requests}
 \title{Limit model requests during a prompt evaluation}
-\usage{limit_requests(prompt, max_requests)}
+\usage{
+limit_requests(prompt, max_requests)
+}
 \arguments{
 \item{prompt}{A string or a \code{\link[=tidyprompt]{tidyprompt()}} object.}
+
 \item{max_requests}{A positive whole number of allowed model requests.}
 }
-\value{A \code{\link[=tidyprompt]{tidyprompt()}} with a request limit. Exceeding the limit raises a
+\value{
+A \code{\link[=tidyprompt]{tidyprompt()}} with a request limit. Exceeding the limit raises a
 \code{tidyprompt_request_limit} error containing \code{requests}, \code{max_requests} and
-the working \code{llm_provider}; 'ellmer' providers also include \code{ellmer_chat}.}
+the working \code{llm_provider}; 'ellmer' providers also include \code{ellmer_chat}.
+}
 \description{
 Count model requests across initial responses, tool follow-ups and feedback
 rounds, for regular tidyprompt providers and 'ellmer'. The counter resets for
@@ -38,4 +43,9 @@ made directly by custom code outside these boundaries cannot be counted.
 The limit stops the next model request. It does not prevent execution of tools
 requested by a response already received, or guarantee a monetary budget.
 }
-\seealso{\code{\link[=send_prompt]{send_prompt()}}, \code{\link[=llm_provider_ellmer]{llm_provider_ellmer()}}}
+\examples{
+limit_requests("Summarize this discussion.", max_requests = 3)
+}
+\seealso{
+\code{\link[=send_prompt]{send_prompt()}}, \code{\link[=llm_provider_ellmer]{llm_provider_ellmer()}}
+}

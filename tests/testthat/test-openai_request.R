@@ -9,6 +9,8 @@ testthat::skip_if_not_installed("httr2")
 suppressWarnings(library(testthat))
 suppressWarnings(library(httr2))
 
+skip_unless_live_provider_tests()
+
 # ---- Config ------------------------------------------------------------------
 openai_key <- Sys.getenv("OPENAI_API_KEY", unset = "")
 skip_if(openai_key == "", "OPENAI_API_KEY not set; skipping OpenAI tests")

@@ -10,12 +10,6 @@ cli::cli_h3(
     "'!"
   )
 )
-cli::cli_alert_info(
-  "You may download the latest version from {.href [GitHub](https://github.com/KennispuntTwente/tidyprompt)}, using:"
-)
-cli::cli_text(
-  "{cli::symbol$arrow_right} {.run [remotes::install_github()](remotes::install_github(\"KennispuntTwente/tidyprompt\"))}"
-)
 cli::cli_alert_info("Bugs, suggestions, questions, or contributions?")
 cli::cli_text(
   paste0(
