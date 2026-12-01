@@ -43,7 +43,14 @@ below](#how-does-tidyprompt-relate-to-ellmer-and-tidyllm)).*
 
 ## Installation
 
-Install the development version from GitHub:
+Install from CRAN:
+
+``` r
+
+install.packages("tidyprompt")
+```
+
+Or install from GitHub:
 
 ``` r
 
@@ -51,17 +58,10 @@ Install the development version from GitHub:
 remotes::install_github("KennispuntTwente/tidyprompt")
 ```
 
-Or install from CRAN (0.4.0):
-
-``` r
-
-install.packages("tidyprompt")
-```
-
 ## Getting started
 
 See the [‘Getting
-started’](https://KennispuntTwente.github.io/tidyprompt/articles/getting_started.html)
+started’](https://kennispunttwente.github.io/tidyprompt/articles/getting_started.html)
 vignette for a detailed introduction to using ‘tidyprompt’.
 
 ## Examples

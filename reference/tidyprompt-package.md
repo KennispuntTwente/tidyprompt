@@ -18,7 +18,7 @@ Useful links:
 
 - <https://github.com/KennispuntTwente/tidyprompt>
 
-- <https://KennispuntTwente.github.io/tidyprompt/>
+- <https://kennispunttwente.github.io/tidyprompt/>
 
 - Report bugs at <https://github.com/KennispuntTwente/tidyprompt/issues>
 

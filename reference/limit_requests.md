@@ -65,3 +65,16 @@ budget.
 
 [`send_prompt()`](https://kennispunttwente.github.io/tidyprompt/reference/send_prompt.md),
 [`llm_provider_ellmer()`](https://kennispunttwente.github.io/tidyprompt/reference/llm_provider_ellmer.md)
+
+## Examples
+
+``` r
+limit_requests("Summarize this discussion.", max_requests = 3)
+#> <tidyprompt>
+#> The base prompt is modified by a prompt wrap, resulting in:
+#> > Summarize this discussion. 
+#> Use 'x$base_prompt' to show the base prompt text.
+#> Use 'x$construct_prompt_text()' to get the full prompt text.
+#> Use 'get_prompt_wraps(x)' to show the prompt wraps.
+#> 
+```

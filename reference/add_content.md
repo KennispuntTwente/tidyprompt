@@ -34,3 +34,19 @@ with an attachment
 ## See also
 
 [`add_image()`](https://kennispunttwente.github.io/tidyprompt/reference/add_image.md)
+
+## Examples
+
+``` r
+if (requireNamespace("ellmer", quietly = TRUE)) {
+  notes <- ellmer::ContentText(text = "The meeting starts at 10 a.m.")
+  add_content("Summarize these notes.", notes)
+}
+#> <tidyprompt>
+#> The base prompt is modified by a prompt wrap, resulting in:
+#> > Summarize these notes. 
+#> Use 'x$base_prompt' to show the base prompt text.
+#> Use 'x$construct_prompt_text()' to get the full prompt text.
+#> Use 'get_prompt_wraps(x)' to show the prompt wraps.
+#> 
+```
