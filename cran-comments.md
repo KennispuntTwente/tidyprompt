@@ -2,7 +2,10 @@
 
 0 errors | 0 warnings | 0 notes
 
-## Reverse dependency checks
+## revdepcheck results
 
-`llmhelper` 1.0.0, the sole CRAN reverse dependency, passed `R CMD check`
-against both `tidyprompt` 0.4.0 from CRAN and the 0.5.0 release candidate.
+We checked 1 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
+
+ * We saw 0 new problems
+ * We failed to check 0 packages
+
