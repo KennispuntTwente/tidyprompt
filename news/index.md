@@ -88,15 +88,6 @@
 - Streaming closes its connection when the request ends, so repeated
   calls no longer exhaust R’s available connections.
 
-### Installation
-
-- The startup message no longer suggests reinstalling from GitHub after
-  installing from CRAN.
-
-- Package checks skip live model tests by default, so they run without
-  provider credentials. Developers can opt in with
-  `TIDYPROMPT_RUN_LIVE_TESTS=true`.
-
 ## tidyprompt 0.4.0
 
 CRAN release: 2026-04-21
