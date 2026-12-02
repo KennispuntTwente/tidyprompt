@@ -3,81 +3,73 @@
 ## Prompt evaluation
 
 * Use `limit_requests()` or `send_prompt(max_requests = ...)` to cap the number
-  of model requests per evaluation, including tool follow-ups, feedback and
-  verification. This helps keep an unexpectedly long exchange in check.
-  The limit works with built-in providers and 'ellmer' 0.5.0 or later.
+of model requests per evaluation, including tool follow-ups, feedback and
+verification. This helps keep an unexpectedly long exchange in check.
+The limit works with built-in providers and 'ellmer' 0.5.0 or later.
 
 * `llm_verify()` sees the full answer, including every row of a table, without
-  inheriting the prompt wraps that produced it. It summarizes why it rejected
-  an answer and asks for another attempt if it cannot reach a decision.
+inheriting the prompt wraps that produced it. It summarizes why it rejected
+an answer and asks for another attempt if it cannot reach a decision.
 
 * `send_prompt()` now checks the last permitted reply, even with
-  `max_interactions = 1`. When a wrap stops evaluation early and asks for
-  further checks, those checks see the answer supplied by the wrap.
+`max_interactions = 1`. When a wrap stops evaluation early and asks for
+further checks, those checks see the answer supplied by the wrap.
 
 * `answer_as_dataframe()` honors the schema's row constraints and keeps
-  nested values inside their original row, so a nested array or object
-  cannot turn one model result into several rows.
+nested values inside their original row, so a nested array or object
+cannot turn one model result into several rows.
 
 ## Working with 'ellmer'
 
 * Use `add_content()` to attach documents, PDFs or uploaded-file references
-  supported by your 'ellmer' provider. The model keeps access to the
-  attachments during feedback and retries.
+supported by your 'ellmer' provider. The model keeps access to the
+attachments during feedback and retries.
 
 * With 'ellmer' 0.5.0 or later, compatible providers can stream structured
-  answers. Apps can receive events such as tool calls and citations, cancel
-  streams, and recover partial replies after an interruption.
+answers. Apps can receive events such as tool calls and citations, cancel
+streams, and recover partial replies after an interruption.
 
 * Pass an 'ellmer' Chat directly to `llm_verify()`, to a persistent chat
-  constructor or when rendering a prompt. Callbacks on the working Chat stay
-  isolated from the original Chat.
+constructor or when rendering a prompt. Callbacks on the working Chat stay
+isolated from the original Chat.
 
 * `send_prompt()` returns the complete reply when the model sends several
-  text blocks, and full results include any citations from that reply.
-  Resumed conversations keep message roles, model usage and reasoning
-  details, respect 'ellmer' history compaction, and keep tool calls paired
-  with their results during history cleanup.
+text blocks, and full results include any citations from that reply.
+Resumed conversations keep message roles, model usage and reasoning
+details, respect 'ellmer' history compaction, and keep tool calls paired
+with their results during history cleanup.
 
 * JSON schemas keep their constraints when sent to providers, and optional
-  fields, empty objects and one-item arrays now validate correctly. Validation
-  keeps 'ellmer' result types intact and uses 'jsonvalidate' for advanced
-  checks. Conflicting structured-output wraps for 'ellmer' fail before
-  sending a model request.
+fields, empty objects and one-item arrays now validate correctly. Validation
+keeps 'ellmer' result types intact and uses 'jsonvalidate' for advanced
+checks. Conflicting structured-output wraps for 'ellmer' fail before
+sending a model request.
 
 * Multiple tool wraps can contribute tools to the same 'ellmer' prompt.
-  Conflicting names get a clear error, and structured extraction warns when
-  it will skip tools already configured on the Chat.
+Conflicting names get a clear error, and structured extraction warns when
+it will skip tools already configured on the Chat.
 
 * The new `vignette("ellmer_interoperability")` shows how to combine tools and
-  structured answers, use attachments, and handle streaming and request limits.
+structured answers, use attachments, and handle streaming and request limits.
 
 ## Tool calls
 
 * Tools with no arguments now work with 'ellmer' and OpenAI-style APIs.
-  Renamed or converted 'ellmer' tools keep their argument rules and defaults
-  so callers can reuse the same definitions across providers.
+Renamed or converted 'ellmer' tools keep their argument rules and defaults
+so callers can reuse the same definitions across providers.
 
 * R tools can return lists and data frames as JSON so the model can read
-  their structure. Native 'ellmer' tools keep their rich content. Tools
-  that use `ellmer::tool_context()` need an 'ellmer' provider.
+their structure. Native 'ellmer' tools keep their rich content. Tools
+that use `ellmer::tool_context()` need an 'ellmer' provider.
 
 ## Built-in providers
 
 * OpenAI-compatible and Ollama request errors retain the provider's error
-  message, HTTP status and request ID when available, so apps can diagnose
-  failures and decide which ones to retry.
+message, HTTP status and request ID when available, so apps can diagnose
+failures and decide which ones to retry.
 
 * Streaming closes its connection when the request ends, so repeated calls
-  no longer exhaust R's available connections.
-
-## Installation
-
-* The startup message no longer suggests reinstalling from GitHub after
-  installing from CRAN.
-
-* Package checks skip live model tests by default, so they run without
-  provider credentials. Developers can opt in with `TIDYPROMPT_RUN_LIVE_TESTS=true`.
+no longer exhaust R's available connections.
 
 # tidyprompt 0.4.0
 
