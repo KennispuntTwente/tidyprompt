@@ -68,187 +68,115 @@
 
     
     
-<p><code><a href="../reference/send_prompt.html">send_prompt()</a></code> accepts an ellmer Chat directly or an
-<code><a href="../reference/llm_provider_ellmer.html">llm_provider_ellmer()</a></code>. Pin the model when creating the chat
-if reproducibility matters; provider defaults can change. The adapter
-preserves native turns, content, usage, cost and citations in the full
-result.</p>
+<p>You can use an ellmer chat directly with
+<code><a href="../reference/send_prompt.html">tidyprompt::send_prompt()</a></code>. Set up the provider and model in
+ellmer, then use tidyprompt when your R code needs a reply in a
+particular form. For example, you might need a number for a calculation
+or named fields for a table.</p>
 <div class="section level2">
-<h2 id="callbacks-and-chat-ownership">Callbacks and chat ownership<a class="anchor" aria-label="anchor" href="#callbacks-and-chat-ownership"></a>
+<h2 id="send-a-prompt">Send a prompt<a class="anchor" aria-label="anchor" href="#send-a-prompt"></a>
 </h2>
-<p>Each <code><a href="../reference/send_prompt.html">send_prompt()</a></code> evaluation deep-clones its native
-chat. Callback registries, tools and conversation state on that working
-chat are independent of the original. A callback’s R closure still
-refers to the variables it originally captured. Register callbacks that
-modify history on the working chat, inside a prompt wrap’s
-<code>parameter_fn</code>, which runs after cloning:</p>
+<p>If you’ve already configured an ellmer chat, pass it to
+<code><a href="../reference/send_prompt.html">send_prompt()</a></code>. The example below uses OpenAI. To run it,
+install ellmer and set <code>OPENAI_API_KEY</code> in your R
+environment.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/KennispuntTwente/tidyprompt" class="external-link">tidyprompt</a></span><span class="op">)</span></span>
-<span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_openai.html" class="external-link">chat_openai</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"gpt-4.1-mini"</span><span class="op">)</span></span>
-<span><span class="va">prompt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/prompt_wrap.html">prompt_wrap</a></span><span class="op">(</span><span class="st">"Summarize the discussion"</span>, parameter_fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">llm_provider</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">working</span> <span class="op">&lt;-</span> <span class="va">llm_provider</span><span class="op">$</span><span class="fu">get_chat</span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">working</span><span class="op">$</span><span class="fu">on_request_start</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">turns</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="co"># Inspect `turns` and, if needed, call working$set_turns(...).</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">message</a></span><span class="op">(</span><span class="st">"Starting a model request"</span><span class="op">)</span></span>
-<span>  <span class="op">}</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">prompt</span>, <span class="va">chat</span>, return_mode <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span></span>
-<span><span class="va">result</span><span class="op">$</span><span class="va">ellmer_chat</span><span class="op">$</span><span class="fu">get_turns</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Callbacks require the corresponding methods in your ellmer version.
-The adapter honors history replacement performed by request callbacks,
-including compaction, when preparing later feedback turns.</p>
-</div>
-<div class="section level2">
-<h2 id="schemas-and-tool-results">Schemas and tool results<a class="anchor" aria-label="anchor" href="#schemas-and-tool-results"></a>
-</h2>
-<p>Closed objects use ellmer’s native types. Open objects and
-constraints such as numeric bounds or schema composition use
-<code><a href="https://ellmer.tidyverse.org/reference/type_boolean.html" class="external-link">ellmer::type_from_schema()</a></code> to preserve the schema.
-Provider/model support for these schemas still varies. Raw schemas
-return JSON-shaped R values rather than ellmer’s typed factors and data
-frames. Install <code>jsonvalidate</code> to validate constraints
-locally; tidyprompt requires it when a schema has constraints beyond the
-basic native types.</p>
-<p>Tidyprompt-created tools serialize lists as JSON objects/arrays and
-data frames as arrays of row objects. Return an explicit JSON string to
-control serialization. Native ellmer tools retain their own result
-contract. Rich content results and tools using
-<code><a href="https://ellmer.tidyverse.org/reference/tool_context.html" class="external-link">ellmer::tool_context()</a></code> need native ellmer execution.
-Cross-provider tool conversion preserves nested argument schemas and the
-native <code>convert</code> policy.</p>
-</div>
-<div class="section level2">
-<h2 id="documents-and-uploaded-files">Documents and uploaded files<a class="anchor" aria-label="anchor" href="#documents-and-uploaded-files"></a>
-</h2>
-<p>Use <code><a href="../reference/add_content.html">add_content()</a></code> for any native ellmer Content object,
-including documents, PDFs and uploaded-file references. Ellmer remains
-responsible for file uploads, expiry and provider restrictions.
-Attachments work with structured output and streaming, and stay in
-native history during feedback without being reattached.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">document</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/content_document_file.html" class="external-link">content_document_file</a></span><span class="op">(</span><span class="st">"report.txt"</span><span class="op">)</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/add_content.html">add_content</a></span><span class="op">(</span><span class="st">"Summarize this document"</span>, <span class="va">document</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">chat</span>, return_mode <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="structured-streams">Structured streams<a class="anchor" aria-label="anchor" href="#structured-streams"></a>
-</h2>
-<p>With ellmer 0.5.0, <code><a href="../reference/answer_as_json.html">answer_as_json()</a></code> and
-<code>stream = TRUE</code> stream raw JSON chunks through the usual
-<code>stream_callback(chunk, meta)</code>. Final extraction keeps
-ellmer’s R coercion, including data frames and factors. Providers/models
-that use tool-based structured output, older ellmer versions, and custom
-adapters without the required capabilities use blocking
-<code>chat_structured()</code> instead.</p>
-</div>
-<div class="section level2">
-<h2 id="stream-events-and-recovery">Stream events and recovery<a class="anchor" aria-label="anchor" href="#stream-events-and-recovery"></a>
-</h2>
-<p>Set provider parameter <code>stream_content = TRUE</code> to receive
-native events in <code>meta$content</code>. The first callback argument
-remains a string: non-text events such as citations, thinking and tool
-results receive <code>""</code> and do not enter the accumulated answer.
-Inspect <code>meta$content_type</code> to render these separately.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">controller</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/stream_controller.html" class="external-link">stream_controller</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">provider</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/llm_provider_ellmer.html">llm_provider_ellmer</a></span><span class="op">(</span><span class="va">chat</span>, parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  stream <span class="op">=</span> <span class="cn">TRUE</span>, stream_content <span class="op">=</span> <span class="cn">TRUE</span>, stream_controller <span class="op">=</span> <span class="va">controller</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">provider</span><span class="op">$</span><span class="va">stream_callback</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">chunk</span>, <span class="va">meta</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">chunk</span><span class="op">)</span></span>
-<span>  <span class="co"># Call controller$cancel() to stop after the next chunk boundary.</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="st">"Explain the report"</span>, <span class="va">provider</span><span class="op">)</span>,</span>
-<span>  tidyprompt_stream_error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="co"># Also catches tidyprompt_stream_cancelled, a subclass.</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>partial <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">partial_response</span>, chat <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">ellmer_chat</span>, turn <span class="op">=</span> <span class="va">e</span><span class="op">$</span><span class="va">partial_turn</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Cancellation and iteration failures stop validation and feedback
-requests. The condition exposes the working chat and ellmer’s partial
-turn; partial text is never treated as a successful answer. Iteration
-failures do not trigger a second model request. Controllers require a
-streaming-capable path; the blocking structured fallback cannot be
-cancelled with a stream controller.</p>
-</div>
-<div class="section level2">
-<h2 id="request-limits-and-observability">Request limits and observability<a class="anchor" aria-label="anchor" href="#request-limits-and-observability"></a>
-</h2>
-<p><code>max_interactions</code> limits tidyprompt’s outer evaluation
-loop. Use <code>send_prompt(prompt, chat, max_requests = 5)</code> or
-<code>limit_requests(prompt, max_requests = 5)</code> to bound
-individual model requests across tool calls and feedback for regular
-tidyprompt providers and ‘ellmer’. If both limits are supplied, the
-smaller applies. The <code>max_requests</code> argument defaults to
-<code>NULL</code>, which leaves any limit attached to the prompt in
-effect. With an ‘ellmer’ provider, this requires ‘ellmer’ 0.5.0 and
-counts the blocking structured path explicitly, because that method
-bypasses its request hooks. The limit stops before the next model
-request and raises <code>tidyprompt_request_limit</code> with the
-working provider (and native chat when applicable) attached. It does not
-prevent execution of tools requested by an already completed model
-request, or bound transport-level retries made within one model
-request.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prompt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/limit_requests.html">limit_requests</a></span><span class="op">(</span><span class="st">"Research this question"</span>, <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">prompt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/prompt_wrap.html">prompt_wrap</a></span><span class="op">(</span><span class="va">prompt</span>, parameter_fn <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">llm_provider</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">working</span> <span class="op">&lt;-</span> <span class="va">llm_provider</span><span class="op">$</span><span class="fu">get_chat</span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="va">working</span><span class="op">$</span><span class="va">conversation_id</span> <span class="op">&lt;-</span> <span class="st">"research-session-123"</span></span>
-<span>  <span class="va">working</span><span class="op">$</span><span class="fu">on_request_end</span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">turn</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">turn</span><span class="op">@</span><span class="va">tokens</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">turn</span><span class="op">@</span><span class="va">cost</span><span class="op">)</span></span>
-<span>  <span class="op">}</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">prompt</span>, <span class="va">chat</span>, return_mode <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span></span>
-<span><span class="va">result</span><span class="op">$</span><span class="va">ellmer_chat</span><span class="op">$</span><span class="fu">get_tokens</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Use native turn metadata and ellmer tracing for usage and latency;
-the adapter’s HTTP fields do not represent native requests.
-<code>on_request_end</code> itself does not fire on the blocking
-structured path in ellmer 0.5.0; read the returned native turns there.
-Token estimates and recorded cost cannot guarantee a final spending cap,
-because a request may exceed the remaining estimate before it
-completes.</p>
-</div>
-<div class="section level2">
-<h2 id="tools-followed-by-structured-extraction">Tools followed by structured extraction<a class="anchor" aria-label="anchor" href="#tools-followed-by-structured-extraction"></a>
-</h2>
-<p>Ellmer suppresses tools during native structured extraction,
-including structured streaming. Tidyprompt diagnoses this combination
-for both prompt-level tools and tools registered directly on the Chat.
-Use two evaluations when a task needs both: first gather information
-using tools, then extract a schema-constrained answer from that
-conversation.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">research</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/answer_using_tools.html">answer_using_tools</a></span><span class="op">(</span><span class="st">"Find the relevant facts"</span>, tools <span class="op">=</span> <span class="va">my_tools</span>,</span>
-<span>  type <span class="op">=</span> <span class="st">"ellmer"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">chat</span>, return_mode <span class="op">=</span> <span class="st">"full"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Tool results stay in the history; no new tools are needed for extraction.</span></span>
-<span><span class="va">extraction_chat</span> <span class="op">&lt;-</span> <span class="va">research</span><span class="op">$</span><span class="va">ellmer_chat</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">extraction_chat</span><span class="op">$</span><span class="fu">set_tools</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">answer</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/add_msg_to_chat_history.html">add_msg_to_chat_history</a></span><span class="op">(</span><span class="va">research</span><span class="op">$</span><span class="va">chat_history</span>, <span class="st">"Extract the final result"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/answer_as_json.html">answer_as_json</a></span><span class="op">(</span>schema <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html" class="external-link">type_object</a></span><span class="op">(</span>summary <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html" class="external-link">type_string</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    type <span class="op">=</span> <span class="st">"ellmer"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">extraction_chat</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/chat_openai.html" class="external-link">chat_openai</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"gpt-4.1-mini"</span><span class="op">)</span></span>
+<span><span class="va">question</span> <span class="op">&lt;-</span> <span class="st">"What is 5 + 5?"</span></span>
+<span><span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">question</span>, <span class="va">chat</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="async-parallel-and-batch-boundaries">Async, parallel and batch boundaries<a class="anchor" aria-label="anchor" href="#async-parallel-and-batch-boundaries"></a>
+<h2 id="get-a-value-you-can-use-in-r">Get a value you can use in R<a class="anchor" aria-label="anchor" href="#get-a-value-you-can-use-in-r"></a>
 </h2>
-<p><code><a href="../reference/send_prompt.html">send_prompt()</a></code> is synchronous, including its extraction,
-validation and feedback loop. Calling it from an ellmer async or batch
-helper does not make that loop asynchronous. For Shiny, the
-separate-process approach in
-<code><a href="../articles/streaming_shiny_ipc.html">vignette("streaming_shiny_ipc")</a></code> remains available.
-Construct each chat in its worker instead of sharing a mutable Chat
-across concurrent evaluations.</p>
-<p>Use ellmer’s native async/parallel/batch APIs directly for
-independent native requests that do not need tidyprompt’s evaluation
-loop. A future integrated path must define asynchronous validation and
-tools, cancellation, and scheduling of data-dependent retries; those
-capabilities are not implied by this adapter.</p>
+<p>A plain prompt returns text. Add <code><a href="../reference/answer_as_integer.html">answer_as_integer()</a></code>
+when you need a number you can calculate with. It checks for a whole
+number and asks the model to try again if the reply doesn’t fit.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">number</span> <span class="op">&lt;-</span> <span class="va">question</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/answer_as_integer.html">answer_as_integer</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">chat</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">number</span> <span class="op">+</span> <span class="fl">1</span></span></code></pre></div>
+<p>For several fields, use a schema to name what you want back. A date
+and a city are easier to put into columns when each has its own field.
+With a model that supports structured output, the following call returns
+an R list with <code>date</code> and <code>city</code>.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">note</span> <span class="op">&lt;-</span> <span class="st">"The workshop is in Utrecht on 12 May 2026."</span></span>
+<span><span class="va">fields</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html" class="external-link">type_object</a></span><span class="op">(</span></span>
+<span>  date <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html" class="external-link">type_string</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  city <span class="op">=</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/type_boolean.html" class="external-link">type_string</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">instruction</span> <span class="op">&lt;-</span> <span class="st">"Extract the city and the date in YYYY-MM-DD format."</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">instruction</span>, <span class="va">note</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/answer_as_json.html">answer_as_json</a></span><span class="op">(</span>schema <span class="op">=</span> <span class="va">fields</span>, type <span class="op">=</span> <span class="st">"ellmer"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">chat</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="give-the-model-a-file-to-read">Give the model a file to read<a class="anchor" aria-label="anchor" href="#give-the-model-a-file-to-read"></a>
+</h2>
+<p>If your notes are already saved in a file, pass the file with the
+prompt. This example reads <code>notes.txt</code> from your working
+directory.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/content_document_file.html" class="external-link">content_document_file</a></span><span class="op">(</span><span class="st">"notes.txt"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/add_content.html">add_content</a></span><span class="op">(</span><span class="st">"Summarize these notes in two sentences."</span>, <span class="va">file</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">chat</span><span class="op">)</span></span></code></pre></div>
+<p>File support depends on your ellmer provider. Tidyprompt keeps the
+attachment available if it asks the model to try again.</p>
+</div>
+<div class="section level2">
+<h2 id="use-a-tool-before-asking-for-fields">Use a tool before asking for fields<a class="anchor" aria-label="anchor" href="#use-a-tool-before-asking-for-fields"></a>
+</h2>
+<p>An ellmer tool lets the model call an R function for information, for
+example when the data you need lives in a database. Ellmer turns off
+tool calls during native structured output, so get the information first
+and then ask for the fields in a second call.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">read_note</span> <span class="op">&lt;-</span> <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/tool.html" class="external-link">tool</a></span><span class="op">(</span></span>
+<span>  <span class="kw">function</span><span class="op">(</span><span class="op">)</span> <span class="va">note</span>,</span>
+<span>  <span class="st">"Read the workshop note."</span>,</span>
+<span>  name <span class="op">=</span> <span class="st">"read_note"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">lookup</span> <span class="op">&lt;-</span> <span class="st">"Read the workshop note and tell me what it says."</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/answer_using_tools.html">answer_using_tools</a></span><span class="op">(</span>tools <span class="op">=</span> <span class="va">read_note</span>, type <span class="op">=</span> <span class="st">"ellmer"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">chat</span>, return_mode <span class="op">=</span> <span class="st">"full"</span>, max_requests <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p>With ellmer 0.5.0 or later, <code>max_requests = 5</code> caps the
+lookup at five model requests. That includes follow-ups after a tool
+call and attempts after feedback. See <code><a href="../reference/limit_requests.html">?limit_requests</a></code> if
+you want to set a limit on a prompt you reuse.</p>
+<p>The second call takes the saved conversation so the model can use the
+note it already read.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/add_msg_to_chat_history.html">add_msg_to_chat_history</a></span><span class="op">(</span><span class="va">lookup</span><span class="op">$</span><span class="va">chat_history</span>, <span class="va">instruction</span>, role <span class="op">=</span> <span class="st">"user"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/answer_as_json.html">answer_as_json</a></span><span class="op">(</span>schema <span class="op">=</span> <span class="va">fields</span>, type <span class="op">=</span> <span class="st">"ellmer"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span><span class="va">chat</span><span class="op">)</span></span></code></pre></div>
+<p>To see the tool call and its reply, inspect the saved ellmer chat
+with <code>lookup$ellmer_chat$get_turns()</code>.</p>
+</div>
+<div class="section level2">
+<h2 id="show-a-reply-as-it-arrives">Show a reply as it arrives<a class="anchor" aria-label="anchor" href="#show-a-reply-as-it-arrives"></a>
+</h2>
+<p>For an app where someone is waiting for a long reply, you can start
+showing text while the model is still writing. A streaming callback
+decides where the text goes. This one prints it in the console.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">provider</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/llm_provider_ellmer.html">llm_provider_ellmer</a></span><span class="op">(</span><span class="va">chat</span><span class="op">)</span></span>
+<span><span class="va">provider</span><span class="op">$</span><span class="va">stream_callback</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">chunk</span>, <span class="va">meta</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">chunk</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/send_prompt.html">send_prompt</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Summarize this note."</span>, <span class="va">note</span><span class="op">)</span>,</span>
+<span>  <span class="va">provider</span>,</span>
+<span>  stream <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Streaming a structured answer requires ellmer 0.5.0 or later and
+model support. See <code><a href="../reference/llm_provider_ellmer.html">?llm_provider_ellmer</a></code> for stream
+cancellation and partial replies. For a Shiny example, run
+<code><a href="../articles/streaming_shiny_ipc.html">vignette("streaming_shiny_ipc")</a></code>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
